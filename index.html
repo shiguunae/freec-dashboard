@@ -306,16 +306,18 @@
     <div style="display:flex; gap:8px; align-items:center; padding-top:12px; border-top:1px solid var(--border);">
       <select id="newIssueName" style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--text); font-size:12px; font-family:'Noto Sans JP',sans-serif; outline:none;">
         <option value="">── 号を選択 ──</option>
-        <option value="3月号">3月号</option>
-        <option value="4月号">4月号</option>
-        <option value="5月号">5月号</option>
-        <option value="6月号">6月号</option>
-        <option value="7月号">7月号</option>
-        <option value="8月号">8月号</option>
-        <option value="9月号">9月号</option>
-        <option value="10月号">10月号</option>
-        <option value="11月号">11月号</option>
-        <option value="12月号">12月号</option>
+        <option value="3月号">2026年3月号</option>
+        <option value="4月号">2026年4月号</option>
+        <option value="5月号">2026年5月号</option>
+        <option value="6月号">2026年6月号</option>
+        <option value="7月号">2026年7月号</option>
+        <option value="8月号">2026年8月号</option>
+        <option value="9月号">2026年9月号</option>
+        <option value="10月号">2026年10月号</option>
+        <option value="11月号">2026年11月号</option>
+        <option value="12月号">2026年12月号</option>
+        <option value="1月号">2027年1月号</option>
+        <option value="2月号">2027年2月号</option>
       </select>
       <input type="text" id="newIssueUrl" placeholder="GoogleスプレッドシートのCSV公開URL" style="flex:1; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--text); font-size:12px; outline:none; font-family:'Noto Sans JP',sans-serif;" />
       <button class="btn" onclick="addIssueUrl()">＋ 追加して読み込む</button>
@@ -359,6 +361,15 @@
 
 <script>
 // ====== データ定義 ======
+// ====== 号の順番・年の定義 ======
+// 新しい号を足すときは ISSUE_ORDER と ISSUE_YEAR に1行ずつ追加するだけ
+const ISSUE_ORDER = ['3月号','4月号','5月号','6月号','7月号','8月号','9月号','10月号','11月号','12月号','1月号','2月号'];
+const ISSUE_YEAR  = {'3月号':2026,'4月号':2026,'5月号':2026,'6月号':2026,'7月号':2026,'8月号':2026,'9月号':2026,'10月号':2026,'11月号':2026,'12月号':2026,'1月号':2027,'2月号':2027};
+function issueLabel(issue) { return (ISSUE_YEAR[issue] ? ISSUE_YEAR[issue] + '年' : '') + issue; }
+function setTabContent(btn, issue, live) {
+  btn.innerHTML = '<span style="display:block;font-size:9px;opacity:.7;line-height:1.1;letter-spacing:1px;">' + (ISSUE_YEAR[issue]||'') + '</span>' + issue + (live ? ' 🔴' : '');
+}
+
 const ISSUES = {
   '3月号': {
     total: 33,
@@ -401,11 +412,11 @@ function buildTabs() {
   const container = document.getElementById('issueTabs');
   const issues = Object.keys(ISSUES);
   // 未来の号も追加
-  const allIssues = ['3月号','4月号','5月号','6月号','7月号','8月号','9月号','10月号','11月号','12月号'];
+  const allIssues = ISSUE_ORDER;
   allIssues.forEach(issue => {
     const btn = document.createElement('button');
     btn.className = 'tab' + (issue === currentIssue ? ' active' : '');
-    btn.textContent = issue;
+    setTabContent(btn, issue, false);
     btn.disabled = !ISSUES[issue];
     if (!ISSUES[issue]) btn.style.opacity = '0.3';
     btn.onclick = () => selectIssue(issue, btn);
@@ -901,7 +912,7 @@ async function loadIssueFromUrl(issueName, url) {
     });
     renderAll();
     document.getElementById('sourceNote').textContent =
-      `${issueName} Googleフォーム連携　|　回答数 ${newData.total}件　|　${new Date().toLocaleString('ja-JP')} 取得`;
+      `${issueLabel(issueName)} Googleフォーム連携　|　回答数 ${newData.total}件　|　${new Date().toLocaleString('ja-JP')} 取得`;
     alert(`✅ ${issueName} を読み込みました！\n回答数: ${newData.total}件`);
     return true;
   } catch(e) {
@@ -914,13 +925,13 @@ async function loadIssueFromUrl(issueName, url) {
 function rebuildTabs() {
   const container = document.getElementById('issueTabs');
   container.innerHTML = '';
-  const ORDER = ['3月号','4月号','5月号','6月号','7月号','8月号','9月号','10月号','11月号','12月号'];
+  const ORDER = ISSUE_ORDER;
   ORDER.forEach(issue => {
     const btn = document.createElement('button');
     btn.className = 'tab' + (issue === currentIssue ? ' active' : '');
     btn.dataset.issue = issue;
     const hasLive = !!ISSUE_URLS[issue];
-    btn.textContent = issue + (hasLive ? ' 🔴' : '');
+    setTabContent(btn, issue, hasLive);
     if (!ISSUES[issue]) { btn.style.opacity = '0.3'; btn.disabled = true; }
     btn.onclick = () => selectIssue(issue, btn);
     container.appendChild(btn);
