@@ -488,7 +488,7 @@ function renderGender(data) {
     type: 'doughnut',
     data: {
       labels,
-      datasets: [{ data: values, backgroundColor: [PALETTE.blue, PALETTE.pink], borderWidth: 0 }]
+      datasets: [{ data: values, backgroundColor: labels.map(l => l === '男性' ? PALETTE.pink : l === '女性' ? PALETTE.blue : PALETTE.purple), borderWidth: 0 }]
     },
     options: {
       responsive: true,
