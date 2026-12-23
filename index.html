@@ -289,42 +289,6 @@
 
 <div class="main">
 
-  <div class="connect-banner">
-    <div class="info">
-      <div class="title">📊 号ごとのGoogleフォーム連携設定</div>
-      <div class="desc">各号のGoogleスプレッドシートCSV公開URLを登録すると、タブに自動追加されリアルタイムで集計されます。<br>設定方法：スプレッドシート → ファイル → 共有 → 「Webに公開」→ CSV形式でURLをコピー</div>
-    </div>
-    <button class="btn" onclick="toggleSettings()">⚙️ URL設定を開く</button>
-  </div>
-
-  <div id="settingsPanel" style="display:none; background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:24px; margin-bottom:24px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-      <div style="font-size:13px; font-weight:700; color:var(--accent); letter-spacing:1px;">号ごとのCSV URL登録</div>
-      <button class="btn secondary" onclick="toggleSettings()">✕ 閉じる</button>
-    </div>
-    <div id="urlList" style="display:flex; flex-direction:column; gap:10px; margin-bottom:16px;"></div>
-    <div style="display:flex; gap:8px; align-items:center; padding-top:12px; border-top:1px solid var(--border);">
-      <select id="newIssueName" style="background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--text); font-size:12px; font-family:'Noto Sans JP',sans-serif; outline:none;">
-        <option value="">── 号を選択 ──</option>
-        <option value="3月号">2026年3月号</option>
-        <option value="4月号">2026年4月号</option>
-        <option value="5月号">2026年5月号</option>
-        <option value="6月号">2026年6月号</option>
-        <option value="7月号">2026年7月号</option>
-        <option value="8月号">2026年8月号</option>
-        <option value="9月号">2026年9月号</option>
-        <option value="10月号">2026年10月号</option>
-        <option value="11月号">2026年11月号</option>
-        <option value="12月号">2026年12月号</option>
-        <option value="1月号">2027年1月号</option>
-        <option value="2月号">2027年2月号</option>
-      </select>
-      <input type="text" id="newIssueUrl" placeholder="GoogleスプレッドシートのCSV公開URL" style="flex:1; background:var(--card); border:1px solid var(--border); border-radius:8px; padding:8px 12px; color:var(--text); font-size:12px; outline:none; font-family:'Noto Sans JP',sans-serif;" />
-      <button class="btn" onclick="addIssueUrl()">＋ 追加して読み込む</button>
-    </div>
-    <div style="font-size:11px; color:var(--muted); margin-top:10px;">💡 登録したURLは5分ごとに自動更新されます</div>
-  </div>
-
   <div class="kpi-row" id="kpiRow"></div>
 
   <div class="charts-grid">
@@ -704,8 +668,11 @@ const ISSUE_URLS = {
   '8月号': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTzXiI1wsRNOJZcH3ksF78fXXNq2Z9htYk00JH_2xjNfUMwe-HF9shWN453PXXV1NVSpYYxDwJKwgqR/pub?gid=1910865970&single=true&output=csv',
   '9月号': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQCJUs0HlSqq60XGvtm2cRB9TGAsDX0nmqnPClVp8FvYJitNEAU_hBXrPkQhJQB1LUAKyz_GSMNCxk1/pub?gid=2001538998&single=true&output=csv',
   '10月号': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTgv8cmee9kEScGGGjWzGxtDFnu9kGPzUEkuBmtCgFPM-Idw1mnJvOeVGOqRmlYUe58Tg96eM5ATaRP/pub?gid=1721441866&single=true&output=csv',
-  '12月号': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCUqz0YObfkPhJr07NuOprACNwJXlVqOSvji1J6jodLujytO_P015Fg2f49m3mnJwG_MGV6vV97vyB/pub?gid=1340977295&single=true&output=csv'
+  '12月号': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCUqz0YObfkPhJr07NuOprACNwJXlVqOSvji1J6jodLujytO_P015Fg2f49m3mnJwG_MGV6vV97vyB/pub?gid=1340977295&single=true&output=csv',
+  '1月号': 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQfjGzCG_SRS_aeyi3LHKZHsLao8m49NVCgASQkdQ_k9M73xxczm3rQkGPLw_HorcT6wcnPF7w8SBfR/pub?output=csv'
 };
+
+// ※各号のURLは上の ISSUE_URLS に直接書きます（新しい号は1行追加）
 
 function toggleSettings() {
   const panel = document.getElementById('settingsPanel');
