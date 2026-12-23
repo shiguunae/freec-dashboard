@@ -435,15 +435,19 @@ function selectIssue(issue, btn) {
 // ====== KPI ======
 function renderKPI(data) {
   const row = document.getElementById('kpiRow');
-  const genderTotal = Object.values(data.gender).reduce((a,b)=>a+b,0);
-  const maleRate = Math.round(data.gender['男性'] / genderTotal * 100);
-  const localRate = Math.round((data.location['札幌市内'] || 0) / Object.values(data.location).reduce((a,b)=>a+b,0) * 100);
-  const topAge = Object.entries(data.age).sort((a,b)=>b[1]-a[1])[0][0];
-  const topPurpose = Object.entries(data.purpose).sort((a,b)=>b[1]-a[1])[0][0];
+  const sum = o => Object.values(o).reduce((a,b)=>a+b,0);
+  const rate = (n, total) => total > 0 ? Math.round(n / total * 100) : 0;
+  const top = o => { const e = Object.entries(o).sort((a,b)=>b[1]-a[1]); return e.length ? e[0][0] : '―'; };
+  const genderTotal = sum(data.gender);
+  const maleRate = rate(data.gender['男性'] || 0, genderTotal);
+  const femaleRate = genderTotal > 0 ? 100 - maleRate : 0;
+  const localRate = rate(data.location['札幌市内'] || 0, sum(data.location));
+  const topAge = top(data.age);
+  const topPurpose = top(data.purpose);
 
   row.innerHTML = `
     <div class="kpi"><div class="kpi-label">総回答数</div><div class="kpi-value">${data.total}</div><div class="kpi-sub">件</div></div>
-    <div class="kpi"><div class="kpi-label">男性比率</div><div class="kpi-value">${maleRate}%</div><div class="kpi-sub">女性 ${100-maleRate}%</div></div>
+    <div class="kpi"><div class="kpi-label">男性比率</div><div class="kpi-value">${maleRate}%</div><div class="kpi-sub">女性 ${femaleRate}%</div></div>
     <div class="kpi"><div class="kpi-label">札幌市内率</div><div class="kpi-value">${localRate}%</div><div class="kpi-sub">地元読者</div></div>
     <div class="kpi"><div class="kpi-label">最多年代</div><div class="kpi-value" style="font-size:28px;padding-top:8px">${topAge}</div><div class="kpi-sub"> </div></div>
     <div class="kpi"><div class="kpi-label">主な来訪目的</div><div class="kpi-value" style="font-size:16px;padding-top:10px">${topPurpose}</div><div class="kpi-sub"> </div></div>
@@ -488,7 +492,7 @@ function renderGender(data) {
     type: 'doughnut',
     data: {
       labels,
-      datasets: [{ data: values, backgroundColor: labels.map(l => l === '男性' ? PALETTE.pink : l === '女性' ? PALETTE.blue : PALETTE.purple), borderWidth: 0 }]
+      datasets: [{ data: values, backgroundColor: labels.map(l => l === '男性' ? PALETTE.blue : l === '女性' ? PALETTE.pink : PALETTE.purple), borderWidth: 0 }]
     },
     options: {
       responsive: true,
